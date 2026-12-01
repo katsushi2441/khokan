@@ -214,7 +214,7 @@ if (($seg[0] ?? '') === 's' && isset($seg[1])) {
     if ($r['name_core'] !== '') { $q = db()->prepare('SELECT * FROM stations WHERE name_core=? AND no<>? ORDER BY (pref_code=?) DESC, pref_code, city'); $q->execute([$r['name_core'], $r['no'], $r['pref_code']]); $same = $q->fetchAll(PDO::FETCH_ASSOC); }
     $near = ($r['lat'] !== null) ? nearby((float)$r['lat'], (float)$r['lon'], 8, 0.05, $r['no']) : [];
     $title = $r['name'] . '（' . $r['pref'] . $r['city'] . '）の訪問看護ステーション｜住所・電話・利用可能曜日';
-    $desc = $r['name'] . 'は' . $r['pref'] . $r['city'] . 'の訪問看護ステーション。' . $r['address'] . '、電話 ' . $r['tel'] . '、利用可能曜日 ' . days_ja($r) . '。'
+    $desc = $r['name'] . 'は' . $r['pref'] . $r['city'] . 'の訪問看護ステーション。' . $r['address'] . ($r['tel'] !== '' ? '、電話 ' . $r['tel'] : '') . '、利用可能曜日 ' . days_ja($r) . '。'
           . ($same ? '同じ名前のステーションが他に' . count($same) . '軒あります。' : '') . '運営 ' . $r['corp'] . '。';
     $body = '<p class="lead">' . h($r['pref'] . $r['city']) . 'の訪問看護ステーション。' . ($same ? '<b>同じ名前のステーションが他に' . count($same) . '軒</b>あります。住所と電話で、ケアマネジャーや病院から聞いた1軒かどうかを確かめてください。' : '') . '</p>';
     $body .= '<div class="panel tbl"><table class="kv">'

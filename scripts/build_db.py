@@ -48,6 +48,38 @@ def name_core(name: str) -> str:
     return s.strip()
 
 
+
+# 携帯電話の番号（070・080・090）は載せない（2026-12-01）。
+# 公表データには事業所の電話として個人の携帯が入っていることがあり、元役員の個人の番号に
+# 問い合わせの電話がかかっているという申し出があった。電話・FAX の欄は番号ごと消し、
+# 住所・備考に書き込まれた番号はその部分だけ消す。全角数字・かっこ区切りも拾う。0800（フリーダイヤル）は携帯ではないので消さない。
+MOBILE_RE = re.compile(r"(?<!\d)[0０][789７８９][0０]\D{0,2}[1-9１-９]\d{3}\D{0,2}\d{4}(?!\d)")
+MOBILE_NOTE = "（携帯番号は掲載していません）"
+
+
+def scrub_mobile(db) -> int:
+    n = 0
+    rows = db.execute("SELECT rowid, tel, fax, address, days_note FROM stations").fetchall()
+    for row in rows:
+        rowid, vals = row[0], list(row[1:])
+        new = []
+        for i, v in enumerate(vals):
+            if not isinstance(v, str) or not MOBILE_RE.search(v):
+                new.append(v); continue
+            if i < 2:
+                v = MOBILE_RE.sub("", v).strip(" 　/／,、・")
+            elif ['address', 'days_note'][i - 2].startswith("addr"):
+                v = MOBILE_RE.sub("", v).strip()
+            else:
+                v = MOBILE_RE.sub(MOBILE_NOTE, v)
+                v = re.sub(r"[（(]\s*" + re.escape(MOBILE_NOTE) + r"\s*[）)]", MOBILE_NOTE, v)  # かっこの二重を防ぐ
+            new.append(v)
+        if new != vals:
+            db.execute("UPDATE stations SET tel=?, fax=?, address=?, days_note=? WHERE rowid=?", (*new, rowid))
+            n += 1
+    return n
+
+
 def main() -> int:
     if len(sys.argv) < 2:
         print(__doc__)
@@ -129,6 +161,7 @@ def main() -> int:
         ("with_url", str(con.execute("SELECT COUNT(*) FROM stations WHERE url<>''").fetchone()[0])),
         ("sun_open", str(con.execute("SELECT COUNT(*) FROM stations WHERE sun=1").fetchone()[0])),
     ])
+    print(f"携帯番号を消した行 {scrub_mobile(con)}")
     con.commit()
     con.close()
     os.replace(tmp, OUT)
@@ -138,4 +171,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--scrub-only" in sys.argv:  # 作り直さず、いまの SQLite から携帯番号だけ消す
+        import sqlite3 as _s
+        _c = _s.connect(str(OUT))
+        print(f"携帯番号を消した行 {scrub_mobile(_c)}"); _c.commit(); _c.execute("VACUUM"); _c.close(); sys.exit(0)
     sys.exit(main())
