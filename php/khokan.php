@@ -143,7 +143,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:20px 0;font-size
 @media(max-width:640px){h1{font-size:20px}form.s{grid-template-columns:1fr}.kv th{width:auto;display:block;border-bottom:0}.kv td{display:block}}
 </style></head><body>';
     echo '<header class="top"><div class="wrap"><a class="brand" href="' . u('/') . '">' . h(NAME) . '</a><nav><a href="' . u('/near') . '">住所から探す</a><a href="' . u('/area/') . '">都道府県から</a><a href="' . u('/seido/') . '">制度の引き表</a></nav></div></header>';
-    echo '<main class="wrap">' . ($h1 !== '' ? '<h1>' . $h1 . '</h1>' : '') . $body . '</main>';
+    echo '<main class="wrap">' . ($h1 !== '' ? '<h1>' . $h1 . '</h1>' : '') . $body . book_box($url) . '</main>';
     echo '<footer><div class="wrap">';
     echo '<p>出典：' . h($m['source_name'] ?? '') . '（<a href="' . h($m['source_url'] ?? '') . '" rel="noopener">' . h($m['source_url'] ?? '') . '</a>）を加工して作成。データ時点 ' . h($m['data_vintage'] ?? '') . '（' . n($m['count'] ?? 0) . '事業所）。住所の座標変換は国土地理院 地名検索API。</p>';
     echo '<p>掲載内容は公開データの転記です。<b>空き状況・受け入れの可否・料金は載っていません。</b>必ず事業所へ電話でご確認ください。このページは案内であり、医療・介護の助言ではありません。</p>';
@@ -154,6 +154,20 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:20px 0;font-size
     // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js）。当社の公開先でだけ読む（配布版を置いたサイトからは当社へ通信しない）
     if (($_SERVER['HTTP_HOST'] ?? '') === 'kurage.exbridge.jp') echo '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     echo '</body></html>';
+}
+// ご家族向けの本の案内（2026-12-21）。ステーションの名前で調べる家族には、施設への入居を考え始めた人もいる。
+// 電子書籍『介護施設の選び方』を本文の最後に1枠。当社の公開先でだけ出す（配布版には出さない）。
+function book_box(string $url): string {
+    if (($_SERVER['HTTP_HOST'] ?? '') !== 'kurage.exbridge.jp' || http_response_code() === 404) return '';
+    $p = trim(substr($url, strlen(BASE)), '/');
+    $where = preg_replace('/[^a-z]/', '', strtolower((string)strtok($p === '' ? 'top' : $p, '/')));
+    if ($where === '') $where = 'top';
+    return '<a href="https://www.exdirect.net/mind/kaigo-shisetsu#ref=kurage-khokan-' . $where . '-exdirect-book" class="panel" style="display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;border:2px solid #ecd9a6;background:#fffaf0">'
+       . '<img src="https://www.exdirect.net/mind/pub/kaigo-shisetsu/cover.jpg" alt="電子書籍『介護施設の選び方』の表紙" width="72" height="115" loading="lazy" style="width:72px;height:auto;flex:none;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.15)">'
+       . '<span style="display:block;min-width:0"><span style="display:block;font-size:12px;font-weight:700;color:#7a5a00">ご家族向けの電子書籍</span>'
+       . '<span style="display:block;font-size:17px;font-weight:800;color:var(--ink);margin:2px 0 4px">介護施設の選び方</span>'
+       . '<span style="display:block;font-size:13.5px;line-height:1.7">訪問看護を使いながら、施設への入居も考え始めたご家族へ。特養・老健・介護医療院・有料老人ホーム・サ高住の違い、要介護認定、費用と負担限度額の見方、見学で聞くことを、厚生労働省の資料と全国の公表データをもとにまとめました。</span>'
+       . '<span style="display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--teal)">本の中身を見る ▸</span></span></a>';
 }
 function station_card(array $r, bool $withKm = false): string {
     $s = '<div class="st"><b><a href="' . u('/s/' . rawurlencode($r['no'])) . '">' . h($r['name']) . '</a></b>';
