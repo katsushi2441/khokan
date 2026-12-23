@@ -150,7 +150,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:20px 0;font-size
     echo '<p><a href="https://exbridge.jp/politech/?ref=kurage-khokan" rel="noopener">住民の困りごとから探す</a> ・ <a href="https://exbridge.jp/solution/kaigo.html?ref=kurage-khokan" rel="noopener">介護事業所のITコスト</a> ・ <a href="' . SITE . '/kseido.php/?ref=khokan" rel="noopener">Kurage 制度ナビ</a> ・ <a href="' . SITE . '/krefuge.php/?ref=khokan" rel="noopener">避難所マップ</a> ・ <a href="https://exbridge.jp/" rel="noopener">株式会社エクスブリッジ</a></p>';
     echo '<p><a href="https://kappstore.exbridge.jp/app.php?id=2bdf59a8795a50e8&amp;ref=khokan" rel="noopener">このサイトの一式をオンプレミスで導入する（商品ページ）</a></p>';
     echo '</div></footer>';
-    echo '<img src="' . SITE . '/simpletrack.php?t=img&url=' . rawurlencode($url) . '&ref=' . rawurlencode($_GET['ref'] ?? '') . '" width="1" height="1" alt="" aria-hidden="true" style="position:absolute;left:-9999px">';
+    // 当社のアクセス計測は当社の公開先でだけ読む（配布版を置いたサイトからは当社へ通信しない）
+    if (($_SERVER['HTTP_HOST'] ?? '') === 'kurage.exbridge.jp') echo '<img src="' . SITE . '/simpletrack.php?t=img&url=' . rawurlencode($url) . '&ref=' . rawurlencode($_GET['ref'] ?? '') . '" width="1" height="1" alt="" aria-hidden="true" style="position:absolute;left:-9999px">';
     // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js）。当社の公開先でだけ読む（配布版を置いたサイトからは当社へ通信しない）
     if (($_SERVER['HTTP_HOST'] ?? '') === 'kurage.exbridge.jp') echo '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     echo '</body></html>';
